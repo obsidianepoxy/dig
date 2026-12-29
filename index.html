@@ -3,196 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>*** DNS LOOKUP *** - obsidianepoxy's homepage</title>
-<meta name="description" content="DNS lookup terminal. A, AAAA, MX, TXT, NS, CNAME, SOA, PTR. No key, no account.">
+<title>obsidianepoxy's DNS lookup</title>
+<meta name="description" content="A DNS lookup page. A, AAAA, MX, TXT, NS, CNAME, SOA, PTR. No key, no account.">
 <style>
-  /* the old web never had a stylesheet, but we need a few bevels */
+  @font-face {
+    font-family: "IBM VGA 8x16";
+    src: url("assets/vga.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  html, body { min-height: 100%; }
   body {
-    background-color: #008080;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%23008080'/%3E%3Cpath d='M0 0h8v8H0z' fill='%23009090'/%3E%3C/svg%3E");
-    color: #000000;
+    margin: 0;
+    padding: 22px 14px 40px;
     font-family: "Times New Roman", Times, serif;
-    margin: 0;
-    padding: 10px;
+    color: #2b2823;
+    background: #24394d url("assets/wallpaper.jpg") center center / cover no-repeat fixed;
   }
-  a { color: #0000ff; }
-  a:visited { color: #800080; }
-  blink { animation: blinky 1s steps(1) infinite; }
-  @keyframes blinky { 50% { visibility: hidden; } }
-  marquee { display: block; }
-  .win {
-    background: #c0c0c0;
-    border-top: 2px solid #ffffff;
-    border-left: 2px solid #ffffff;
-    border-right: 2px solid #404040;
-    border-bottom: 2px solid #404040;
-    padding: 0;
-    margin: 0 auto 12px;
-    max-width: 760px;
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    background: rgba(255, 253, 245, 0.93);
+    border: 1px solid #d6cbb4;
+    border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    padding: 22px 26px 18px;
   }
-  .win-title {
-    background: #000080;
-    color: #ffffff;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    font-weight: bold;
+
+  header { text-align: center; border-bottom: 1px solid #d6cbb4; padding-bottom: 12px; }
+  h1 {
+    font-size: clamp(1.7rem, 5vw, 2.5rem);
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 0 #fff;
+  }
+  .tag { margin: 0 0 10px; font-style: italic; color: #6b6353; font-size: 0.95rem; }
+  nav { font-size: 1rem; }
+  nav a { color: #1a4f8b; text-decoration: none; margin: 0 4px; }
+  nav a:hover { text-decoration: underline; }
+
+  .cols { display: flex; gap: 22px; align-items: flex-start; margin-top: 16px; }
+  main { flex: 1 1 auto; min-width: 0; }
+  aside {
+    flex: 0 0 168px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #4a4436;
+    border-left: 1px solid #d6cbb4;
+    padding-left: 16px;
+  }
+  aside p { margin: 0 0 10px; }
+  aside .k { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8a7f6a; }
+  .counter {
+    display: inline-block;
+    background: #101010;
+    color: #55ff55;
+    font-family: "IBM VGA 8x16", "Courier New", monospace;
+    font-size: 15px;
+    letter-spacing: 2px;
     padding: 3px 6px;
+    border-radius: 3px;
   }
-  .win-body { padding: 10px; }
-  .bevel {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    background: #c0c0c0;
-    color: #000000;
-    border-top: 2px solid #ffffff;
-    border-left: 2px solid #ffffff;
-    border-right: 2px solid #404040;
-    border-bottom: 2px solid #404040;
-    padding: 3px 10px;
-    cursor: pointer;
-  }
-  .bevel:active {
-    border-top: 2px solid #404040;
-    border-left: 2px solid #404040;
-    border-right: 2px solid #ffffff;
-    border-bottom: 2px solid #ffffff;
-  }
-  input.txt, select.txt {
-    font-family: "Courier New", Courier, monospace;
-    font-size: 14px;
-    background: #ffffff;
-    color: #000000;
-    border-top: 2px solid #404040;
-    border-left: 2px solid #404040;
-    border-right: 2px solid #ffffff;
-    border-bottom: 2px solid #ffffff;
-    padding: 3px;
-  }
-  #out {
+
+  /* ---------- the VGA screen ---------- */
+  .vga {
+    position: relative;
     background: #000000;
-    color: #00ff00;
-    font-family: "Courier New", Courier, monospace;
-    font-size: 13px;
+    color: #aaaaaa;
+    font-family: "IBM VGA 8x16", "Courier New", Courier, monospace;
+    font-size: 16px;
+    line-height: 16px;
+    border-radius: 6px;
+    border: 1px solid #1d1d1d;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 0 60px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+  }
+  .vga::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.22) 2px 3px);
+  }
+  .vga-bar, .vga-status {
+    background: #0000aa;
+    color: #ffff55;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 18px;
+    padding: 4px 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .vga-bar span { color: #55ffff; }
+  .vga-status { background: #000000; color: #55ffff; border-top: 1px solid #1a1a1a; }
+  #screen {
     margin: 0;
-    padding: 10px;
-    min-height: 190px;
-    max-height: 420px;
-    overflow: auto;
+    padding: 10px 10px 4px;
+    min-height: 260px;
+    max-height: 460px;
+    overflow-y: auto;
     white-space: pre-wrap;
     word-break: break-word;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: #aaaaaa;
   }
-  #out table { border-collapse: collapse; width: 100%; }
-  #out th, #out td { text-align: left; padding: 1px 12px 1px 0; font-weight: normal; }
-  #out th { color: #00aa00; border-bottom: 1px solid #00aa00; }
-  .badge88 {
-    display: inline-block; width: 88px; height: 31px; line-height: 31px;
-    text-align: center; font-family: Arial, Helvetica, sans-serif;
-    font-size: 10px; font-weight: bold; letter-spacing: 0.02em;
-    border: 2px solid #000000; margin: 2px;
-    text-decoration: none; color: #000000;
-    vertical-align: middle; white-space: nowrap;
+  .vga-line { display: flex; align-items: baseline; padding: 0 10px 8px; margin: 0; }
+  .vga-line label { color: #ffff55; white-space: pre; }
+  #cmd {
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: 0;
+    color: #ffffff; caret-color: #ffffff;
+    font-family: inherit; font-size: inherit; line-height: inherit;
+    padding: 0 0 0 6px;
   }
-  .counter {
-    display: inline-block; background: #000000; color: #00ff00;
-    font-family: "Courier New", Courier, monospace; font-size: 18px;
-    letter-spacing: 3px; padding: 2px 8px; border: 2px solid #808080;
+  #cmd::placeholder { color: #555555; }
+
+  .c-white { color: #ffffff; }
+  .c-grey { color: #aaaaaa; }
+  .c-dim { color: #555555; }
+  .c-yellow { color: #ffff55; }
+  .c-cyan { color: #55ffff; }
+  .c-green { color: #55ff55; }
+  .c-red { color: #ff5555; }
+  .c-mag { color: #ff55ff; }
+  .c-blue { color: #5555ff; }
+  .c-brown { color: #aa5500; }
+  .c-teal { color: #00aaaa; }
+
+  .note { font-size: 0.86rem; color: #6b6353; margin: 12px 0 0; }
+
+  /* ---------- the buttons ---------- */
+  .badges {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #d6cbb4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
   }
-  .footer { font-size: 12px; color: #ffffff; }
-  @media (max-width: 620px) {
-    body { padding: 6px; }
-    #out { font-size: 11px; }
-    .badge88 { width: 80px; font-size: 9px; }
+  .badges a { line-height: 0; }
+  .badges img { width: 88px; height: 31px; border: 1px solid #b9ad93; border-radius: 2px; image-rendering: pixelated; }
+
+  footer {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #7a7059;
+  }
+  footer a { color: #1a4f8b; }
+
+  @media (max-width: 720px) {
+    .cols { flex-direction: column; }
+    aside { flex: 1 1 auto; border-left: 0; border-top: 1px solid #d6cbb4; padding: 12px 0 0; width: 100%; }
+    .vga { font-size: 12px; line-height: 13px; }
+    .vga-bar, .vga-status { font-size: 11px; line-height: 14px; }
+    #screen { min-height: 220px; }
+    .page { padding: 16px 14px 14px; }
   }
 </style>
 </head>
 <body>
+<div class="page">
 
-<center>
-  <h1><font face="Arial Black, Arial" color="#ffff00" size="6">* * *  DNS  LOOKUP  * * *</font></h1>
-  <marquee scrollamount="6" behavior="alternate" width="90%">
-    <font face="Arial" color="#ffffff" size="3">
-      &lt;&lt;&lt; Welcome to my DNS lookup page !!! Type a domain name and press LOOK UP &gt;&gt;&gt;
-    </font>
-  </marquee>
-  <blink><font face="Arial" color="#ff00ff" size="2"><b>*** NEW ***</b> works on your phone too ***</font></blink><br><br>
-</center>
+  <header>
+    <h1>obsidianepoxy's DNS lookup</h1>
+    <p class="tag">a page that does exactly one thing, and has done since 1998</p>
+    <nav>
+      <a href="https://obsidianepoxy.github.io/">✩ home</a>
+      <a href="https://obsidianepoxy.github.io/teletype/">✩ weather</a>
+      <a href="https://github.com/obsidianepoxy/dig">✩ source</a>
+    </nav>
+  </header>
 
-<div class="win">
-  <div class="win-title">DNS LOOKUP - obsidianepoxy</div>
-  <div class="win-body">
-    <form id="form" autocomplete="off">
-      <table border="0" cellpadding="4" cellspacing="0" width="100%">
-        <tr>
-          <td><font face="Arial" size="2"><b>Domain:</b></font></td>
-          <td><input class="txt" id="host" name="host" type="text" size="28" value="" placeholder="example.com" spellcheck="false"></td>
-          <td><font face="Arial" size="2"><b>Type:</b></font></td>
-          <td>
-            <select class="txt" id="rtype" name="rtype">
-              <option value="A" selected>A</option>
-              <option value="AAAA">AAAA</option>
-              <option value="MX">MX</option>
-              <option value="TXT">TXT</option>
-              <option value="NS">NS</option>
-              <option value="CNAME">CNAME</option>
-              <option value="SOA">SOA</option>
-              <option value="PTR">PTR</option>
-              <option value="CAA">CAA</option>
-              <option value="SRV">SRV</option>
-              <option value="HTTPS">HTTPS</option>
-            </select>
-          </td>
-          <td align="right">
-            <input class="bevel" type="submit" value="LOOK UP!">
-            <input class="bevel" type="button" id="clear" value="CLEAR">
-          </td>
-        </tr>
-      </table>
-    </form>
+  <div class="cols">
+    <main>
+      <div class="vga">
+        <div class="vga-bar">DIG.EXE — DNS LOOKUP TERMINAL <span>1.1.1.1 [connected]</span></div>
+        <pre id="screen" aria-live="polite"></pre>
+        <form class="vga-line" id="form" autocomplete="off">
+          <label for="cmd">C:\DNS&gt;</label>
+          <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off"
+                 placeholder="example.com">
+        </form>
+        <div class="vga-status"><span id="status">-- NORMAL --</span><span id="right"></span></div>
+      </div>
+      <p class="note">type a domain, or <b>help</b> if you are new. ↑ and ↓ walk your history, the way a command line should.</p>
+    </main>
 
-    <pre id="out">Type a domain name above and press LOOK UP!
-
-For a reverse lookup put an IP address in the box and pick PTR.
-
-(no key, no account, no logs - queries go straight to cloudflare 1.1.1.1)</pre>
+    <aside>
+      <p><span class="k">you are visitor</span><span class="counter" id="counter">000042</span></p>
+      <p><span class="k">last updated</span>29 dec 2026</p>
+      <p><span class="k">best viewed at</span>1024 × 768</p>
+      <p><span class="k">made with</span>notepad, mostly</p>
+      <p><span class="k">webring</span>
+        <a href="https://obsidianepoxy.github.io/teletype/">← weather</a> ·
+        <a href="https://obsidianepoxy.github.io/">home</a> →
+      </p>
+    </aside>
   </div>
-</div>
 
-<center>
-  <table border="0" cellpadding="6" cellspacing="0" bgcolor="#c0c0c0" style="border-top:2px solid #ffffff;border-left:2px solid #ffffff;border-right:2px solid #404040;border-bottom:2px solid #404040;">
-    <tr>
-      <td align="center">
-        <font face="Arial" size="2"><b>You are visitor number:</b></font><br>
-        <span class="counter" id="counter">000042</span>
-      </td>
-    </tr>
-  </table>
-  <p>
-    <a class="badge88" style="background:#ffcc00" href="https://obsidianepoxy.github.io/">Y2K COMPLIANT</a>
-    <a class="badge88" style="background:#000080;color:#ffffff" href="https://obsidianepoxy.github.io/teletype/">WEATHER</a>
-    <a class="badge88" style="background:#ffffff" href="https://github.com/obsidianepoxy/dig">SOURCE</a>
-  </p>
-  <p class="footer">
-    <font face="Arial" size="2">
-      &copy; 1998-2026 obsidianepoxy &nbsp;|&nbsp;
-      <a href="https://obsidianepoxy.github.io/"><font color="#ffffff">HOME</font></a> &nbsp;|&nbsp;
-      <a href="https://github.com/obsidianepoxy/dig"><font color="#ffffff">GITHUB</font></a>
-    </font>
-  </p>
-</center>
+  <div class="badges">
+    <a href="https://github.com/transicle/88x31" title="viewed with C418"><img src="assets/badges/b1.gif" alt="viewed with C418" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="GeoCities Wall Street"><img src="assets/badges/b2.gif" alt="GeoCities Wall Street" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="Notes from Michael's Desk"><img src="assets/badges/b3.gif" alt="Notes from Michael's Desk" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="Pixel Perch"><img src="assets/badges/b4.gif" alt="Pixel Perch" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="Cheap Cope"><img src="assets/badges/b5.gif" alt="Cheap Cope" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="sodarain"><img src="assets/badges/b6.gif" alt="sodarain" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="Rice Place"><img src="assets/badges/b7.gif" alt="Rice Place" width="88" height="31"></a>
+    <a href="https://github.com/transicle/88x31" title="Coffee Star"><img src="assets/badges/b8.gif" alt="Coffee Star" width="88" height="31"></a>
+  </div>
+
+  <footer>
+    © 1998–2026 obsidianepoxy · buttons from <a href="https://github.com/transicle/88x31">transicle/88x31</a> ·
+    wallpaper: <a href="https://commons.wikimedia.org/wiki/File:Am_Wei%C3%9Fbrunnsee.JPG">Am Weißbrunnsee</a>, CC0 ·
+    font: IBM VGA 8x16 by VileR, CC BY-SA 4.0
+  </footer>
+</div>
 
 <script>
 (function () {
   "use strict";
 
-  var out = document.getElementById("out");
+  var screen = document.getElementById("screen");
   var form = document.getElementById("form");
-  var host = document.getElementById("host");
-  var rtype = document.getElementById("rtype");
-  var clearBtn = document.getElementById("clear");
+  var cmd = document.getElementById("cmd");
+  var status = document.getElementById("status");
+  var right = document.getElementById("right");
   var counter = document.getElementById("counter");
 
   var TYPES = {1:"A",2:"NS",5:"CNAME",6:"SOA",12:"PTR",15:"MX",16:"TXT",28:"AAAA",33:"SRV",257:"CAA",65:"HTTPS"};
   var STATUS = {0:"NOERROR",1:"FORMERR",2:"SERVFAIL",3:"NXDOMAIN",4:"NOTIMP",5:"REFUSED"};
+  var history = [];
+  var histPos = 0;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -200,23 +253,41 @@ For a reverse lookup put an IP address in the box and pick PTR.
     });
   }
 
+  function line(html) {
+    screen.innerHTML += html + "\n";
+    screen.scrollTop = screen.scrollHeight;
+  }
+
   function say(html) {
-    out.innerHTML = html;
-    out.scrollTop = 0;
+    screen.innerHTML = html + "\n";
+    screen.scrollTop = screen.scrollHeight;
   }
 
-  function add(html) {
-    out.innerHTML += html;
+  function pad(s, n) {
+    s = String(s);
+    while (s.length < n) s += " ";
+    return s;
   }
 
-  // visitor counter - the old web lied about this, but ours only counts you
+  /* the visitor counter - the old web lied about this, ours only counts you */
   try {
     var n = parseInt(localStorage.getItem("dig.visits") || "0", 10) + 1;
     localStorage.setItem("dig.visits", String(n));
     counter.textContent = ("00000" + (41 + n)).slice(-6);
-  } catch (e) { /* private mode, whatever */ }
+  } catch (e) {}
 
-  function lookup(name, type) {
+  function boot() {
+    line('<span class="c-dim">IBM PC DOS version 7.10</span>');
+    line('<span class="c-dim">(c) Copyright 1981-1998 obsidianepoxy</span>');
+    line("");
+    line('<span class="c-cyan">  DNS LOOKUP TERMINAL</span>  <span class="c-grey">resolver:</span> <span class="c-yellow">1.1.1.1</span> <span class="c-grey">(dns-over-https)</span>');
+    line('<span class="c-dim">  no key, no account, no logs kept here.</span>');
+    line("");
+    line('<span class="c-green">  ready.</span> <span class="c-grey">type a domain and press enter.</span> <span class="c-dim">try: example.com MX</span>');
+    line("");
+  }
+
+  function query(name, type) {
     var url = "https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(name) + "&type=" + encodeURIComponent(type);
     return fetch(url, { headers: { accept: "application/dns-json" } }).then(function (r) {
       if (!r.ok) throw new Error("resolver said " + r.status);
@@ -224,87 +295,153 @@ For a reverse lookup put an IP address in the box and pick PTR.
     });
   }
 
-  function reverse(ip) {
-    if (ip.indexOf(":") !== -1) {
-      return ip.split(":").reverse().join(".") + ".ip6.arpa";
-    }
+  function reverseName(ip) {
+    if (ip.indexOf(":") !== -1) return ip.split(":").reverse().join(".") + ".ip6.arpa";
     return ip.split(".").reverse().join(".") + ".in-addr.arpa";
   }
 
-  function show(data, name, type) {
+  function show(data, name, type, ms) {
     if (data.Status === 3) {
-      say("NXDOMAIN - " + esc(name) + " does not exist. not a typo, right?");
+      line('<span class="c-red">  -!- NXDOMAIN</span> <span class="c-grey">- ' + esc(name) + " does not exist. not a typo, right?</span>");
+      line("");
+      status.textContent = "-- NORMAL --";
       return;
     }
     if (data.Status !== 0) {
-      say("resolver said " + (STATUS[data.Status] || data.Status) + " for " + esc(name) + ".");
+      line('<span class="c-red">  -!- ' + esc(STATUS[data.Status] || data.Status) + '</span> <span class="c-grey">- resolver could not answer for ' + esc(name) + "</span>");
+      line("");
+      status.textContent = "-- NORMAL --";
       return;
     }
 
     var answers = data.Answer || [];
     if (answers.length === 0) {
       if (type === "A" || type === "AAAA") {
-        say(esc(name) + " has no " + type + " record. it's giving deprecated.");
+        line('<span class="c-yellow">  -!-</span> <span class="c-grey">' + esc(name) + " has no " + type + " record. it's giving deprecated.</span>");
       } else {
-        say("no " + type + " records for " + esc(name) + ".");
+        line('<span class="c-yellow">  -!-</span> <span class="c-grey">no ' + type + " records for " + esc(name) + ".</span>");
       }
+      line("");
+      status.textContent = "-- NORMAL --";
       return;
     }
 
-    var rows = "";
+    line('<span class="c-dim">  ┌────────────────────┬──────┬──────────────────────────────────────────────┐</span>');
+    line('<span class="c-dim">  │ </span><span class="c-cyan">' + pad("TTL", 18) + '</span><span class="c-dim"> │ </span><span class="c-cyan">' + pad("TYPE", 4) + '</span><span class="c-dim"> │ </span><span class="c-cyan">' + pad("DATA", 44) + '</span><span class="c-dim"> │</span>');
+    line('<span class="c-dim">  ├────────────────────┼──────┼──────────────────────────────────────────────┤</span>');
     for (var i = 0; i < answers.length; i++) {
       var a = answers[i];
-      rows += "<tr><td>" + a.TTL + "</td><td>" + esc(TYPES[a.type] || a.type) + "</td><td>" + esc(a.data) + "</td></tr>";
+      var ttl = String(a.TTL);
+      var tp = TYPES[a.type] || String(a.type);
+      var d = String(a.data);
+      if (d.length > 44) d = d.slice(0, 41) + "...";
+      line('<span class="c-dim">  │ </span><span class="c-yellow">' + pad(ttl, 18) + '</span><span class="c-dim"> │ </span><span class="c-green">' + pad(tp, 4) + '</span><span class="c-dim"> │ </span><span class="c-white">' + pad(d, 44) + '</span><span class="c-dim"> │</span>');
     }
-
-    var tail = (type === "A" || type === "AAAA")
-      ? " - we ate."
-      : ".";
-
-    say("<table><tr><th>ttl</th><th>type</th><th>data</th></tr>" + rows + "</table>" +
-        "\n" + answers.length + " record" + (answers.length === 1 ? "" : "s") + " for " + esc(name) + tail);
+    line('<span class="c-dim">  └────────────────────┴──────┴──────────────────────────────────────────────┘</span>');
+    line('<span class="c-grey">  ' + answers.length + " record" + (answers.length === 1 ? "" : "s") + " for " + esc(name) +
+         (type === "A" || type === "AAAA" ? " - we ate." : ".") + "</span>");
+    line("");
+    status.textContent = "-- NORMAL --";
+    right.textContent = name + " · " + type + " · " + answers.length + " records · " + ms + " ms";
   }
 
-  function run() {
-    var value = host.value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
-    var type = rtype.value;
+  function run(raw) {
+    var value = raw.trim();
+    if (!value) return;
 
-    if (!value) {
-      say("type a domain first, bestie. try example.com");
+    history.push(value);
+    histPos = history.length;
+
+    line('<span class="c-yellow">C:\\DNS&gt;</span> <span class="c-white">' + esc(value) + "</span>");
+
+    var lower = value.toLowerCase();
+    if (lower === "help" || lower === "?") {
+      line('<span class="c-cyan">  <domain></span>            <span class="c-grey">look up the A record</span>');
+      line('<span class="c-cyan">  <domain> <type></span>     <span class="c-grey">A, AAAA, MX, TXT, NS, CNAME, SOA, PTR, CAA, SRV, HTTPS</span>');
+      line('<span class="c-cyan">  -x <ip></span>              <span class="c-grey">reverse lookup (PTR)</span>');
+      line('<span class="c-cyan">  clear</span>                 <span class="c-grey">wipe the screen</span>');
+      line('<span class="c-cyan">  about</span>                 <span class="c-grey">what this is</span>');
+      line("");
+      return;
+    }
+    if (lower === "clear" || lower === "cls") { say(""); return; }
+    if (lower === "about") {
+      line('<span class="c-grey">  a dns lookup page. queries go straight from your browser to cloudflare\'s</span>');
+      line('<span class="c-grey">  dns-over-https endpoint - there is no server of mine in between.</span>');
+      line('<span class="c-grey">  made by obsidianepoxy. the source is on github.</span>');
+      line("");
       return;
     }
 
-    if (type === "PTR") {
-      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(value) && value.indexOf(":") === -1) {
-        say("that is not an ip address. try 1.1.1.1");
+    var parts = value.split(/\s+/);
+    var name, type;
+
+    if (parts[0].toLowerCase() === "-x") {
+      var ip = parts[1];
+      if (!ip) { line('<span class="c-red">  -!- usage: -x 1.1.1.1</span>'); line(""); return; }
+      if (ip.indexOf(":") === -1 && !/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) {
+        line('<span class="c-red">  -!- that is not an ip address, bestie.</span>');
+        line("");
         return;
       }
-      value = reverse(value);
-    } else if (!/^[a-z0-9._-]+\.[a-z0-9._-]+$/i.test(value) && value !== "localhost") {
-      say("that's not a domain, bestie. try example.com");
-      return;
+      name = reverseName(ip);
+      type = "PTR";
+    } else {
+      name = parts[0].replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
+      type = (parts[1] || "A").toUpperCase();
+      if (!/^[a-z0-9._-]+\.[a-z0-9._-]+$/i.test(name) && name !== "localhost") {
+        line('<span class="c-red">  -!- that\'s not a domain, bestie.</span> <span class="c-grey">try example.com</span>');
+        line("");
+        return;
+      }
+      if (!(type in TYPES) && type !== "A" && type !== "AAAA" && type !== "MX" && type !== "TXT" && type !== "NS" &&
+          type !== "CNAME" && type !== "SOA" && type !== "PTR" && type !== "CAA" && type !== "SRV" && type !== "HTTPS") {
+        line('<span class="c-red">  -!- unknown record type \'' + esc(type) + '\'.</span> <span class="c-grey">try A, MX, TXT, NS...</span>');
+        line("");
+        return;
+      }
     }
 
-    say(";; querying " + esc(value) + " " + type + " ...");
+    status.textContent = "-- INSERT --";
+    line('<span class="c-dim">  -!- querying ' + esc(name) + " " + type + " via DoH ...</span>");
 
-    lookup(value, type).then(function (data) {
-      show(data, value, type);
+    var t0 = Date.now();
+    query(name, type).then(function (data) {
+      show(data, name, type, Date.now() - t0);
     }).catch(function (err) {
-      say("could not reach the resolver (" + esc(err && err.message ? err.message : "network") + ").\ncheck your connection and try again.");
+      line('<span class="c-red">  -!- could not reach the resolver</span> <span class="c-grey">(' +
+           esc(err && err.message ? err.message : "network") + "). check your connection and try again.</span>");
+      line("");
+      status.textContent = "-- NORMAL --";
     });
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    run();
+    var v = cmd.value;
+    cmd.value = "";
+    run(v);
   });
 
-  clearBtn.addEventListener("click", function () {
-    say("cleared. type a domain and press LOOK UP!");
-    host.focus();
+  cmd.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (histPos > 0) { histPos--; cmd.value = history[histPos] || ""; }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (histPos < history.length - 1) { histPos++; cmd.value = history[histPos] || ""; }
+      else { histPos = history.length; cmd.value = ""; }
+    } else if (e.key === "Escape") {
+      cmd.value = "";
+    }
   });
 
-  host.focus();
+  document.addEventListener("click", function (e) {
+    if (String(window.getSelection()) === "") cmd.focus();
+  });
+
+  boot();
+  cmd.focus();
 })();
 </script>
 </body>
