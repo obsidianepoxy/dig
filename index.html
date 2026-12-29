@@ -1,111 +1,183 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>dig — dns terminal</title>
-<meta name="description" content="A DNS lookup terminal in the browser. A, AAAA, MX, TXT, NS, CNAME, SOA, PTR — no key, no account." />
-<meta name="theme-color" content="#000000" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='%2333ff66' text-anchor='middle'%3Edig%3C/text%3E%3C/svg%3E" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>*** DNS LOOKUP *** - obsidianepoxy's homepage</title>
+<meta name="description" content="DNS lookup terminal. A, AAAA, MX, TXT, NS, CNAME, SOA, PTR. No key, no account.">
 <style>
-  :root {
-    --bg: #000;
-    --fg: #33ff66;
-    --dim: #1c7a34;
-    --hi: #b8ffd0;
-    --amber: #ffcc55;
-    --red: #ff5c5c;
-    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
-    --pad: clamp(12px, 3vw, 34px);
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  /* the old web never had a stylesheet, but we need a few bevels */
   body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: var(--mono); font-size: 14px; line-height: 1.55;
-    padding: var(--pad);
-    display: flex; flex-direction: column;
-    text-shadow: 0 0 6px rgba(51, 255, 102, 0.35);
-    -webkit-font-smoothing: antialiased;
+    background-color: #008080;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%23008080'/%3E%3Cpath d='M0 0h8v8H0z' fill='%23009090'/%3E%3C/svg%3E");
+    color: #000000;
+    font-family: "Times New Roman", Times, serif;
+    margin: 0;
+    padding: 10px;
   }
-  /* crt scanlines + a faint vignette */
-  body::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.22) 2px 4px);
-    mix-blend-mode: multiply;
+  a { color: #0000ff; }
+  a:visited { color: #800080; }
+  blink { animation: blinky 1s steps(1) infinite; }
+  @keyframes blinky { 50% { visibility: hidden; } }
+  marquee { display: block; }
+  .win {
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    padding: 0;
+    margin: 0 auto 12px;
+    max-width: 760px;
   }
-  ::selection { background: var(--fg); color: #000; }
-
-  .bar {
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    border-bottom: 1px solid var(--dim); padding-bottom: 6px; margin-bottom: 14px;
-    color: var(--dim); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  .win-title {
+    background: #000080;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 3px 6px;
   }
-  .bar b { color: var(--fg); font-weight: 500; }
-
-  main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-
+  .win-body { padding: 10px; }
+  .bevel {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    background: #c0c0c0;
+    color: #000000;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    padding: 3px 10px;
+    cursor: pointer;
+  }
+  .bevel:active {
+    border-top: 2px solid #404040;
+    border-left: 2px solid #404040;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+  }
+  input.txt, select.txt {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 14px;
+    background: #ffffff;
+    color: #000000;
+    border-top: 2px solid #404040;
+    border-left: 2px solid #404040;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+    padding: 3px;
+  }
   #out {
-    flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px;
-    white-space: pre-wrap; overflow-wrap: anywhere;
+    background: #000000;
+    color: #00ff00;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    margin: 0;
+    padding: 10px;
+    min-height: 190px;
+    max-height: 420px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
-  #out .line { animation: in 0.12s steps(2) both; }
-  @keyframes in { from { opacity: 0; } }
-  .dim { color: var(--dim); }
-  .hi { color: var(--hi); }
-  .warn { color: var(--amber); }
-  .bad { color: var(--red); }
-
-  table { border-collapse: collapse; margin: 6px 0 10px; width: 100%; max-width: 900px; }
-  th, td { text-align: left; padding: 2px 14px 2px 0; font-weight: 400; vertical-align: top; }
-  th { color: var(--dim); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--dim); }
-  td.ttl { color: var(--dim); }
-  td.data { color: var(--hi); overflow-wrap: anywhere; }
-
-  .prompt {
-    display: flex; align-items: baseline; gap: 8px;
-    border-top: 1px solid var(--dim); padding-top: 10px; margin-top: 10px;
+  #out table { border-collapse: collapse; width: 100%; }
+  #out th, #out td { text-align: left; padding: 1px 12px 1px 0; font-weight: normal; }
+  #out th { color: #00aa00; border-bottom: 1px solid #00aa00; }
+  .badge88 {
+    display: inline-block; width: 88px; height: 31px; line-height: 31px;
+    text-align: center; font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px; font-weight: bold; letter-spacing: 0.02em;
+    border: 2px solid #000000; margin: 2px;
+    text-decoration: none; color: #000000;
   }
-  .prompt label { color: var(--fg); white-space: nowrap; }
-  #cmd {
-    flex: 1; min-width: 0; background: transparent; border: 0; outline: 0;
-    color: var(--fg); font: inherit; caret-color: var(--fg); padding: 4px 0;
+  .counter {
+    display: inline-block; background: #000000; color: #00ff00;
+    font-family: "Courier New", Courier, monospace; font-size: 18px;
+    letter-spacing: 3px; padding: 2px 8px; border: 2px solid #808080;
   }
-  #cmd::placeholder { color: var(--dim); }
-
-  footer {
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    margin-top: 10px; color: var(--dim); font-size: 11px; letter-spacing: 0.08em;
-  }
-  footer a { color: var(--dim); text-decoration: none; border-bottom: 1px dotted var(--dim); }
-  footer a:hover { color: var(--fg); }
-
+  .footer { font-size: 12px; color: #ffffff; }
   @media (max-width: 620px) {
-    body { font-size: 12.5px; }
-    th:nth-child(1), td:nth-child(1) { display: none; }
+    body { padding: 6px; }
+    #out { font-size: 11px; }
+    .badge88 { width: 80px; font-size: 9px; }
   }
 </style>
 </head>
 <body>
 
-<div class="bar">
-  <span><b>obsidianepoxy</b> public access unix &middot; dns terminal</span>
-  <span id="stamp">tty1</span>
+<center>
+  <h1><font face="Arial Black, Arial" color="#ffff00" size="6">* * *  DNS  LOOKUP  * * *</font></h1>
+  <marquee scrollamount="6" behavior="alternate" width="90%">
+    <font face="Arial" color="#ffffff" size="3">
+      &lt;&lt;&lt; Welcome to my DNS lookup page !!! Type a domain name and press LOOK UP &gt;&gt;&gt;
+    </font>
+  </marquee>
+  <blink><font face="Arial" color="#ff00ff" size="2"><b>*** NEW ***</b> works on your phone too ***</font></blink>
+</center>
+
+<div class="win">
+  <div class="win-title">DNS LOOKUP - obsidianepoxy</div>
+  <div class="win-body">
+    <form id="form" autocomplete="off">
+      <table border="0" cellpadding="4" cellspacing="0" width="100%">
+        <tr>
+          <td><font face="Arial" size="2"><b>Domain:</b></font></td>
+          <td><input class="txt" id="host" name="host" type="text" size="28" value="" placeholder="example.com" spellcheck="false"></td>
+          <td><font face="Arial" size="2"><b>Type:</b></font></td>
+          <td>
+            <select class="txt" id="rtype" name="rtype">
+              <option value="A" selected>A</option>
+              <option value="AAAA">AAAA</option>
+              <option value="MX">MX</option>
+              <option value="TXT">TXT</option>
+              <option value="NS">NS</option>
+              <option value="CNAME">CNAME</option>
+              <option value="SOA">SOA</option>
+              <option value="PTR">PTR</option>
+              <option value="CAA">CAA</option>
+              <option value="SRV">SRV</option>
+              <option value="HTTPS">HTTPS</option>
+            </select>
+          </td>
+          <td align="right">
+            <input class="bevel" type="submit" value="LOOK UP!">
+            <input class="bevel" type="button" id="clear" value="CLEAR">
+          </td>
+        </tr>
+      </table>
+    </form>
+
+    <pre id="out">Type a domain name above and press LOOK UP!
+
+For a reverse lookup put an IP address in the box and pick PTR.
+
+(no key, no account, no logs - queries go straight to cloudflare 1.1.1.1)</pre>
+  </div>
 </div>
 
-<main>
-  <div id="out" aria-live="polite"></div>
-  <form class="prompt" id="form" autocomplete="off">
-    <label for="cmd">dig&gt;</label>
-    <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off"
-           placeholder="example.com   ·   example.com MX   ·   -x 1.1.1.1   ·   help" />
-  </form>
-</main>
-
-<footer>
-  <span>type <b>help</b> for the commands</span>
-  <a href="https://obsidianepoxy.github.io/" target="_blank" rel="noopener">obsidianepoxy.github.io</a>
-</footer>
+<center>
+  <table border="0" cellpadding="6" cellspacing="0" bgcolor="#c0c0c0" style="border-top:2px solid #ffffff;border-left:2px solid #ffffff;border-right:2px solid #404040;border-bottom:2px solid #404040;">
+    <tr>
+      <td align="center">
+        <font face="Arial" size="2"><b>You are visitor number:</b></font><br>
+        <span class="counter" id="counter">000042</span>
+      </td>
+    </tr>
+  </table>
+  <p>
+    <a class="badge88" style="background:#ffcc00" href="https://obsidianepoxy.github.io/">Y2K COMPLIANT</a>
+    <a class="badge88" style="background:#000080;color:#ffffff" href="https://obsidianepoxy.github.io/teletype/">WEATHER STATION</a>
+    <a class="badge88" style="background:#ffffff" href="https://github.com/obsidianepoxy/dig">SOURCE CODE</a>
+  </p>
+  <p class="footer">
+    <font face="Arial" size="2">
+      &copy; 1998-2026 obsidianepoxy &nbsp;|&nbsp;
+      <a href="https://obsidianepoxy.github.io/"><font color="#ffffff">HOME</font></a> &nbsp;|&nbsp;
+      <a href="https://github.com/obsidianepoxy/dig"><font color="#ffffff">GITHUB</font></a>
+    </font>
+  </p>
+</center>
 
 <script>
 (function () {
@@ -113,21 +185,13 @@
 
   var out = document.getElementById("out");
   var form = document.getElementById("form");
-  var input = document.getElementById("cmd");
-  var stamp = document.getElementById("stamp");
+  var host = document.getElementById("host");
+  var rtype = document.getElementById("rtype");
+  var clearBtn = document.getElementById("clear");
+  var counter = document.getElementById("counter");
 
-  var TYPES = {
-    1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT",
-    28: "AAAA", 33: "SRV", 35: "NAPTR", 43: "DS", 46: "RRSIG", 48: "DNSKEY",
-    64: "SVCB", 65: "HTTPS", 257: "CAA"
-  };
-  var STATUS = {
-    0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"
-  };
-  var ALLOWED = ["A", "AAAA", "MX", "TXT", "NS", "CNAME", "SOA", "PTR", "CAA", "SRV", "HTTPS"];
-
-  var history = [];
-  var histPos = -1;
+  var TYPES = {1:"A",2:"NS",5:"CNAME",6:"SOA",12:"PTR",15:"MX",16:"TXT",28:"AAAA",33:"SRV",257:"CAA",65:"HTTPS"};
+  var STATUS = {0:"NOERROR",1:"FORMERR",2:"SERVFAIL",3:"NXDOMAIN",4:"NOTIMP",5:"REFUSED"};
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -135,186 +199,111 @@
     });
   }
 
-  function print(html, cls) {
-    var d = document.createElement("div");
-    d.className = "line " + (cls || "");
-    d.innerHTML = html;
-    out.appendChild(d);
-    out.scrollTop = out.scrollHeight;
+  function say(html) {
+    out.innerHTML = html;
+    out.scrollTop = 0;
   }
 
-  function printRaw(text, cls) {
-    print(esc(text), cls);
+  function add(html) {
+    out.innerHTML += html;
   }
 
-  /* ---------- boot ---------- */
-  function boot() {
-    stamp.textContent = new Date().toISOString().slice(0, 16).replace("T", " ") + " utc";
-    print('<span class="hi">obsidianepoxy public access unix &mdash; dns terminal</span>');
-    printRaw("connected. resolver: cloudflare 1.1.1.1 (dns-over-https)");
-    printRaw("no key, no account, no logs kept here. your queries go straight to the resolver.");
-    print("");
-    printRaw("today's vibe: the internet still runs on dns. wild.", "dim");
-    print("");
-    printRaw("type a domain, or `help` if you're new.  (try: example.com MX)");
-    print("");
-  }
+  // visitor counter - the old web lied about this, but ours only counts you
+  try {
+    var n = parseInt(localStorage.getItem("dig.visits") || "0", 10) + 1;
+    localStorage.setItem("dig.visits", String(n));
+    counter.textContent = ("00000" + (41 + n)).slice(-6);
+  } catch (e) { /* private mode, whatever */ }
 
-  /* ---------- query ---------- */
-  async function resolve(name, type) {
+  function lookup(name, type) {
     var url = "https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(name) + "&type=" + encodeURIComponent(type);
-    var res = await fetch(url, { headers: { accept: "application/dns-json" } });
-    if (!res.ok) throw new Error("resolver returned " + res.status);
-    return res.json();
+    return fetch(url, { headers: { accept: "application/dns-json" } }).then(function (r) {
+      if (!r.ok) throw new Error("resolver said " + r.status);
+      return r.json();
+    });
   }
 
-  function typeName(n) {
-    return TYPES[n] || String(n);
+  function reverse(ip) {
+    if (ip.indexOf(":") !== -1) {
+      return ip.split(":").reverse().join(".") + ".ip6.arpa";
+    }
+    return ip.split(".").reverse().join(".") + ".in-addr.arpa";
   }
 
-  function renderAnswer(data, askedName, askedType) {
-    var status = STATUS[data.Status] || ("status " + data.Status);
-
+  function show(data, name, type) {
     if (data.Status === 3) {
-      printRaw("NXDOMAIN — " + askedName + " does not exist. not a typo, right?", "warn");
-      print("");
+      say("NXDOMAIN - " + esc(name) + " does not exist. not a typo, right?");
       return;
     }
     if (data.Status !== 0) {
-      printRaw("resolver said " + status + " for " + askedName + ".", "bad");
-      print("");
+      say("resolver said " + (STATUS[data.Status] || data.Status) + " for " + esc(name) + ".");
       return;
     }
 
     var answers = data.Answer || [];
-    var auth = data.Authority || [];
-
     if (answers.length === 0) {
-      if (askedType === "A" || askedType === "AAAA") {
-        printRaw(askedName + " has no " + askedType + " record. it's giving deprecated.", "warn");
+      if (type === "A" || type === "AAAA") {
+        say(esc(name) + " has no " + type + " record. it's giving deprecated.");
       } else {
-        printRaw("no " + askedType + " records for " + askedName + ".");
+        say("no " + type + " records for " + esc(name) + ".");
       }
-      if (auth.length) printRaw("(the authority section has something — try NS or SOA)", "dim");
-      print("");
       return;
     }
 
-    var rows = answers.map(function (a) {
-      return '<tr><td class="ttl">' + a.TTL + "</td><td>" + esc(typeName(a.type)) +
-             '</td><td class="data">' + esc(a.data) + "</td></tr>";
-    }).join("");
-
-    print("<table><thead><tr><th>ttl</th><th>type</th><th>data</th></tr></thead><tbody>" + rows + "</tbody></table>");
-
-    var head = answers.length + " record" + (answers.length === 1 ? "" : "s") + " for " + esc(askedName);
-    if (askedType === "A" || askedType === "AAAA") {
-      printRaw(head + " — we ate.", "dim");
-    } else {
-      printRaw(head + ".", "dim");
+    var rows = "";
+    for (var i = 0; i < answers.length; i++) {
+      var a = answers[i];
+      rows += "<tr><td>" + a.TTL + "</td><td>" + esc(TYPES[a.type] || a.type) + "</td><td>" + esc(a.data) + "</td></tr>";
     }
-    print("");
+
+    var tail = (type === "A" || type === "AAAA")
+      ? " - we ate."
+      : ".";
+
+    say("<table><tr><th>ttl</th><th>type</th><th>data</th></tr>" + rows + "</table>" +
+        "\n" + answers.length + " record" + (answers.length === 1 ? "" : "s") + " for " + esc(name) + tail);
   }
 
-  /* ---------- commands ---------- */
-  async function run(raw) {
-    var line = raw.trim();
-    if (!line) return;
+  function run() {
+    var value = host.value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
+    var type = rtype.value;
 
-    history.push(line);
-    histPos = history.length;
-
-    print('<span class="dim">dig&gt;</span> ' + esc(line));
-
-    var parts = line.split(/\s+/);
-    var first = parts[0].toLowerCase();
-
-    if (first === "help" || first === "?") {
-      printRaw("  <domain>              lookup the A record");
-      printRaw("  <domain> <type>       A, AAAA, MX, TXT, NS, CNAME, SOA, PTR, CAA, SRV, HTTPS");
-      printRaw("  -x <ip>               reverse lookup (PTR)");
-      printRaw("  clear                 wipe the screen");
-      printRaw("  about                 what this is");
-      print("");
+    if (!value) {
+      say("type a domain first, bestie. try example.com");
       return;
     }
 
-    if (first === "clear" || first === "cls") {
-      out.innerHTML = "";
-      return;
-    }
-
-    if (first === "about") {
-      printRaw("dig is a dns lookup terminal. queries go to cloudflare's dns-over-https");
-      printRaw("endpoint from your browser — no server of mine sits in between.");
-      printRaw("made by obsidianepoxy. source is on github.");
-      print("");
-      return;
-    }
-
-    var name, type;
-
-    if (first === "-x") {
-      var ip = parts[1];
-      if (!ip) { printRaw("usage: -x 1.1.1.1", "warn"); print(""); return; }
-      if (ip.indexOf(":") !== -1) {
-        name = ip.split(":").reverse().join(".") + ".ip6.arpa";
-      } else {
-        if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { printRaw("that is not an ip address, bestie.", "warn"); print(""); return; }
-        name = ip.split(".").reverse().join(".") + ".in-addr.arpa";
-      }
-      type = "PTR";
-    } else {
-      name = first.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\.$/, "");
-      type = (parts[1] || "A").toUpperCase();
-
-      if (!/^[a-z0-9._-]+\.[a-z0-9._-]+$/i.test(name) && name !== "localhost") {
-        printRaw("that's not a domain, bestie. try example.com", "warn");
-        print("");
+    if (type === "PTR") {
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(value) && value.indexOf(":") === -1) {
+        say("that is not an ip address. try 1.1.1.1");
         return;
       }
-      if (ALLOWED.indexOf(type) === -1) {
-        printRaw("unknown record type '" + esc(type) + "'. try: " + ALLOWED.join(", "), "warn");
-        print("");
-        return;
-      }
+      value = reverse(value);
+    } else if (!/^[a-z0-9._-]+\.[a-z0-9._-]+$/i.test(value) && value !== "localhost") {
+      say("that's not a domain, bestie. try example.com");
+      return;
     }
 
-    printRaw(";; querying " + name + " " + type + " …", "dim");
-    try {
-      var data = await resolve(name, type);
-      renderAnswer(data, name, type);
-    } catch (err) {
-      printRaw("could not reach the resolver (" + (err && err.message ? err.message : "network") + ").", "bad");
-      printRaw("check your connection and try again.", "dim");
-      print("");
-    }
+    say(";; querying " + esc(value) + " " + type + " ...");
+
+    lookup(value, type).then(function (data) {
+      show(data, value, type);
+    }).catch(function (err) {
+      say("could not reach the resolver (" + esc(err && err.message ? err.message : "network") + ").\ncheck your connection and try again.");
+    });
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var v = input.value;
-    input.value = "";
-    run(v);
+    run();
   });
 
-  input.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (histPos > 0) { histPos--; input.value = history[histPos]; }
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (histPos < history.length - 1) { histPos++; input.value = history[histPos]; }
-      else { histPos = history.length; input.value = ""; }
-    }
+  clearBtn.addEventListener("click", function () {
+    say("cleared. type a domain and press LOOK UP!");
+    host.focus();
   });
 
-  document.addEventListener("click", function (e) {
-    if (window.getSelection().toString() === "") input.focus();
-  });
-
-  boot();
-  input.focus();
+  host.focus();
 })();
 </script>
 </body>
